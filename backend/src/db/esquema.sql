@@ -43,6 +43,11 @@ CREATE TABLE IF NOT EXISTS incidencias (
     fecha_incidencia TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Nunca puede haber dos incidencias activas en el mismo espacio
+CREATE UNIQUE INDEX IF NOT EXISTS incidencia_activa_unica
+    ON incidencias (id_espacio)
+    WHERE estado = 'activa';
+
 -- 5. Tabla de Usuarios (Administración)
 CREATE TABLE IF NOT EXISTS usuarios (
     id SERIAL PRIMARY KEY,

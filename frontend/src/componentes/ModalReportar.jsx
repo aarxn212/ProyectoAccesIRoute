@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { API_URL } from '../config';
 
 export default function ModalReportar({ abierto, onCerrar, onSeleccionarTipo }) {
   const [tipos, setTipos] = useState([]);
@@ -10,7 +11,7 @@ export default function ModalReportar({ abierto, onCerrar, onSeleccionarTipo }) 
     let cancelado = false;
     setCargando(true);
 
-    fetch('http://localhost:3001/api/incidencias/tipos')
+    fetch(`${API_URL}/api/incidencias/tipos`)
       .then((respuesta) => {
         if (!respuesta.ok) throw new Error('Error al cargar tipos de incidencia');
         return respuesta.json();

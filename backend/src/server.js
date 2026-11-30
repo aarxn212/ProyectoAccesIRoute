@@ -3,8 +3,14 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import rutasEspacios from './rutas/espacios.js';
 import rutasIncidencias from './rutas/incidencias.js';
+import rutasAuth from './rutas/auth.js';
 
 dotenv.config();
+
+if (!process.env.JWT_SECRET) {
+  console.error('Falta JWT_SECRET en el archivo .env (mira .env.example)');
+  process.exit(1);
+}
 
 const app = express();
 const puerto = process.env.PUERTO || process.env.PORT || 3001;
@@ -16,6 +22,7 @@ app.use(express.json());
 // Endpoints principales
 app.use('/api/espacios', rutasEspacios);
 app.use('/api/incidencias', rutasIncidencias);
+app.use('/api/auth', rutasAuth);
 
 // Health check para saber si la api responde
 app.get('/api/health', (req, res) => {
