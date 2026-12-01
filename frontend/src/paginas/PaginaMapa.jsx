@@ -24,6 +24,7 @@ export default function PaginaMapa() {
     const [modalReportarAbierto, setModalReportarAbierto] = useState(false);
     const [modoReporte, setModoReporte] = useState(false);
     const [tipoIncidencia, setTipoIncidencia] = useState(null);
+    const [descripcionReporte, setDescripcionReporte] = useState("");
     const [espacioReporteDirecto, setEspacioReporteDirecto] = useState(null);
     const [actualizadorIncidencias, setActualizadorIncidencias] = useState(0);
     const [mensajeNotificacion, setMensajeNotificacion] = useState(null);
@@ -40,30 +41,35 @@ export default function PaginaMapa() {
     }
 
     // Al elegir el tipo de incidencia en el modal
-    function seleccionarTipoIncidencia(tipo) {
+    function seleccionarTipoIncidencia(tipo, descripcion = "") {
         setModalReportarAbierto(false);
 
         if (espacioReporteDirecto) {
             // Si ya sabemos el espacio, guardamos directo
-            guardarIncidencia({ tipo, id_espacio: espacioReporteDirecto.id });
+            guardarIncidencia({ tipo, id_espacio: espacioReporteDirecto.id, descripcion });
             setEspacioReporteDirecto(null);
         } else {
             // Si se pulso el boton de arriba, pedimos tocar el mapa
             setTipoIncidencia(tipo);
+            setDescripcionReporte(descripcion || "");
             setModoReporte(true);
         }
     }
 
     // Enviar la incidencia a la API de Express
-    async function guardarIncidencia({ tipo, id_espacio }) {
+    async function guardarIncidencia({ tipo, id_espacio, descripcion }) {
         try {
+            const textoDescripcion =
+                descripcion && String(descripcion).trim()
+                    ? String(descripcion).trim()
+                    : "Incidencia reportada en quiosco";
             const respuesta = await fetch(`${API_URL}/api/incidencias`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     id_espacio,
                     tipo,
-                    descripcion: `Incidencia reportada en quiosco`,
+                    descripcion: textoDescripcion,
                 }),
             });
 
@@ -75,6 +81,7 @@ export default function PaginaMapa() {
 
             setModoReporte(false);
             setTipoIncidencia(null);
+            setDescripcionReporte("");
             setActualizadorIncidencias(prev => prev + 1);
 
             const textoExito =
@@ -92,7 +99,12 @@ export default function PaginaMapa() {
     function cancelarReporte() {
         setModoReporte(false);
         setTipoIncidencia(null);
+        setDescripcionReporte("");
         setEspacioReporteDirecto(null);
+    }
+
+    function confirmarReporteMapa({ tipo, id_espacio }) {
+        guardarIncidencia({ tipo, id_espacio, descripcion: descripcionReporte });
     }
 
     return (
@@ -175,7 +187,7 @@ export default function PaginaMapa() {
                     onCargarEspacios={manejarCargaEspacios}
                     modoReporte={modoReporte}
                     tipoIncidenciaAReportar={tipoIncidencia}
-                    onConfirmarReporte={guardarIncidencia}
+                    onConfirmarReporte={confirmarReporteMapa}
                     onCancelarReporte={cancelarReporte}
                     actualizadorIncidencias={actualizadorIncidencias}
                     rutaActiva={rutaActiva}

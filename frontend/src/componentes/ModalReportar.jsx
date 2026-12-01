@@ -4,9 +4,15 @@ import { API_URL } from '../config';
 export default function ModalReportar({ abierto, onCerrar, onSeleccionarTipo }) {
   const [tipos, setTipos] = useState([]);
   const [cargando, setCargando] = useState(true);
+  const [comentandoOtro, setComentandoOtro] = useState(false);
+  const [comentarioOtro, setComentarioOtro] = useState('');
 
   useEffect(() => {
-    if (!abierto) return;
+    if (!abierto) {
+      setComentandoOtro(false);
+      setComentarioOtro('');
+      return;
+    }
 
     let cancelado = false;
     setCargando(true);
@@ -106,13 +112,64 @@ export default function ModalReportar({ abierto, onCerrar, onSeleccionarTipo }) 
           <div style={{ textAlign: 'center', padding: '24px', color: 'var(--texto-secundario)' }}>
             Cargando tipos de incidencia desde el servidor...
           </div>
+        ) : comentandoOtro ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--texto-secundario)' }}>
+              Describe el problema (opcional). Este texto se guardará como descripción de la incidencia.
+            </p>
+            <textarea
+              value={comentarioOtro}
+              onChange={(e) => setComentarioOtro(e.target.value)}
+              rows={4}
+              maxLength={500}
+              placeholder="Ej. Cable suelto en el pasillo, vidrio roto..."
+              style={{
+                width: '100%',
+                padding: '10px',
+                borderRadius: '8px',
+                border: '1px solid var(--borde-suave)',
+                backgroundColor: 'var(--fondo-elevado)',
+                color: 'var(--texto-principal)',
+                fontSize: '1rem',
+                resize: 'vertical'
+              }}
+            />
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => { setComentandoOtro(false); setComentarioOtro(''); }}
+                className="boton-tactil boton-secundario"
+                style={{ flex: 1 }}
+              >
+                Volver
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onSeleccionarTipo('otro', comentarioOtro.trim());
+                  setComentandoOtro(false);
+                  setComentarioOtro('');
+                }}
+                className="boton-tactil boton-primario"
+                style={{ flex: 1 }}
+              >
+                Continuar
+              </button>
+            </div>
+          </div>
         ) : (
           <div className="rejilla-tipos">
             {tipos.map((tipo) => (
               <button
                 key={tipo.id}
                 type="button"
-                onClick={() => onSeleccionarTipo(tipo.id)}
+                onClick={() => {
+                  if (String(tipo.id).toLowerCase() === 'otro') {
+                    setComentandoOtro(true);
+                  } else {
+                    onSeleccionarTipo(tipo.id);
+                  }
+                }}
                 className="boton-tactil"
                 style={{
                   minHeight: '64px',
