@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import MapaCentro from '../componentes/MapaCentro';
 import ModalReportar from '../componentes/ModalReportar';
+import MarcaApp from '../componentes/MarcaApp';
 import { API_URL } from '../config';
 
 export default function PaginaMapa() {
@@ -85,22 +86,29 @@ export default function PaginaMapa() {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
       {/* Barra superior */}
       <header className="barra-superior" role="banner">
-        <div className="marca-app">
-          <span>AccessiRoute</span>
-          <span className="marca-badge">Panel Táctil</span>
-        </div>
+        <MarcaApp etiqueta="Panel táctil" />
 
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+        <div className="barra-acciones">
           <button
             type="button"
             onClick={() => setModalReportarAbierto(true)}
             className="boton-tactil boton-reportar"
+            aria-label="Reportar incidencia"
           >
-            Reportar
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            <span className="texto-boton">Reportar</span>
           </button>
 
-          <Link to="/admin" className="boton-tactil boton-secundario">
-            Admin
+          <Link to="/admin" className="boton-tactil boton-fantasma" aria-label="Administración">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            <span className="texto-boton">Admin</span>
           </Link>
         </div>
       </header>
@@ -119,23 +127,7 @@ export default function PaginaMapa() {
 
         {/* Tarjeta de informacion del espacio seleccionado */}
         {espacioSeleccionado && (
-          <aside
-            style={{
-              position: 'absolute',
-              bottom: '24px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              zIndex: 1000,
-              backgroundColor: espacioSeleccionado.tiene_incidencia ? '#450a0a' : 'var(--fondo-superficie)',
-              border: espacioSeleccionado.tiene_incidencia ? '2px solid #ef4444' : '2px solid var(--color-primario)',
-              borderRadius: 'var(--radio-borde)',
-              padding: '14px 20px',
-              boxShadow: 'var(--sombra-panel)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '20px'
-            }}
-          >
+          <aside className={`tarjeta-espacio ${espacioSeleccionado.tiene_incidencia ? 'tarjeta-espacio--incidencia' : ''}`}>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.1rem' }}>{espacioSeleccionado.nombre}</h3>
               <p style={{ margin: '2px 0 0', fontSize: '0.85rem', color: 'var(--texto-secundario)' }}>
@@ -175,22 +167,7 @@ export default function PaginaMapa() {
 
         {/* Notificacion flotante de exito */}
         {mensajeNotificacion && (
-          <aside
-            role="status"
-            style={{
-              position: 'absolute',
-              top: '16px',
-              left: '16px',
-              zIndex: 1100,
-              backgroundColor: 'rgba(15, 23, 42, 0.95)',
-              border: '2px solid #10b981',
-              color: '#ffffff',
-              padding: '10px 18px',
-              borderRadius: '8px',
-              boxShadow: 'var(--sombra-panel)',
-              fontWeight: 600
-            }}
-          >
+          <aside role="status" className="notificacion-flotante">
             {mensajeNotificacion}
           </aside>
         )}

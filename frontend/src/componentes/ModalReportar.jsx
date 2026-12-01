@@ -107,7 +107,7 @@ export default function ModalReportar({ abierto, onCerrar, onSeleccionarTipo }) 
             Cargando tipos de incidencia desde el servidor...
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+          <div className="rejilla-tipos">
             {tipos.map((tipo) => (
               <button
                 key={tipo.id}

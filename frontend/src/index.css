@@ -102,43 +102,112 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 /* Botón flotante de Reportar Incidencia (Estilo Waze) */
 .boton-reportar {
-  background-color: var(--color-peligro);
+  background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 6px 18px -4px rgba(239, 68, 68, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .boton-reportar:hover {
-  background-color: #dc2626;
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  box-shadow: 0 8px 22px -4px rgba(239, 68, 68, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Botón transparente con borde (Admin en la cabecera) */
+.boton-fantasma {
+  background-color: rgba(148, 163, 184, 0.08);
+  color: var(--texto-principal);
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+.boton-fantasma:hover {
+  background-color: rgba(148, 163, 184, 0.18);
+  border-color: rgba(148, 163, 184, 0.55);
 }
 
 /* Estilos de encabezado y cabecera del quiosco */
 .barra-superior {
-  height: 64px;
-  background-color: var(--fondo-superficie);
-  border-bottom: 1px solid var(--borde-suave);
+  position: relative;
+  flex-shrink: 0;
+  height: 76px;
+  background: linear-gradient(180deg, #1e293b 0%, #162032 100%);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   padding: 0 24px;
   z-index: 1000;
+}
+
+/* Línea de acento degradada bajo la cabecera */
+.barra-superior::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-primario) 0%, #8b5cf6 50%, var(--color-accesible) 100%);
+  opacity: 0.85;
+}
+
+.barra-acciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .marca-app {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 1.35rem;
-  font-weight: 700;
+  gap: 14px;
   color: var(--texto-principal);
 }
 
-.marca-badge {
-  background-color: var(--color-primario);
+.marca-logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: #ffffff;
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-size: 0.8rem;
-  letter-spacing: 0.05em;
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  box-shadow: 0 6px 16px -4px rgba(99, 102, 241, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.marca-textos {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.1;
+}
+
+.marca-nombre {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.marca-acento {
+  background: linear-gradient(90deg, #60a5fa 0%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.marca-badge {
+  width: fit-content;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  background-color: rgba(59, 130, 246, 0.12);
+  color: #93c5fd;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -463,4 +532,320 @@ button:disabled {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+/* ========================================================
+   ELEMENTOS FLOTANTES SOBRE EL MAPA
+   ======================================================== */
+
+.selector-plantas {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background-color: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--borde-suave);
+  border-radius: var(--radio-borde);
+}
+
+.selector-plantas .boton-tactil {
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 0.95rem;
+  gap: 4px;
+}
+
+.banner-reporte {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  max-width: calc(100% - 32px);
+  padding: 10px 20px;
+  background-color: #dc2626;
+  color: #ffffff;
+  font-weight: 700;
+  text-align: center;
+  border: 2px solid #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+.barra-confirmacion {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  max-width: calc(100% - 32px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  background-color: rgba(15, 23, 42, 0.95);
+  border: 2px solid var(--color-peligro);
+  border-radius: var(--radio-borde);
+  box-shadow: var(--sombra-panel);
+}
+
+.barra-confirmacion-botones {
+  display: flex;
+  gap: 8px;
+}
+
+.tarjeta-espacio {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  max-width: calc(100% - 32px);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 20px;
+  background-color: var(--fondo-superficie);
+  border: 2px solid var(--color-primario);
+  border-radius: var(--radio-borde);
+  box-shadow: var(--sombra-panel);
+}
+
+.tarjeta-espacio--incidencia {
+  background-color: #450a0a;
+  border-color: #ef4444;
+}
+
+.notificacion-flotante {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 1100;
+  padding: 10px 18px;
+  background-color: rgba(15, 23, 42, 0.95);
+  border: 2px solid #10b981;
+  border-radius: 8px;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: var(--sombra-panel);
+}
+
+.rejilla-tipos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* ========================================================
+   RESPONSIVE
+   ======================================================== */
+
+/* Tablet y pantallas medianas */
+@media (max-width: 768px) {
+  .solo-escritorio {
+    display: none;
+  }
+
+  .barra-superior {
+    height: 64px;
+    padding: 0 14px;
+  }
+
+  .marca-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .marca-nombre {
+    font-size: 1.2rem;
+  }
+
+  .barra-acciones {
+    gap: 8px;
+  }
+
+  .barra-superior .boton-tactil {
+    padding: 10px 14px;
+    font-size: 1rem;
+  }
+
+  /* El banner baja para no chocar con el selector de plantas */
+  .banner-reporte {
+    top: 72px;
+    width: calc(100% - 24px);
+    max-width: none;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+  }
+
+  .selector-plantas {
+    top: 12px;
+    right: 12px;
+  }
+
+  .notificacion-flotante {
+    top: 12px;
+    left: 12px;
+    right: auto;
+    max-width: calc(100% - 220px);
+    font-size: 0.9rem;
+  }
+
+  .admin-contenido {
+    padding: 16px;
+  }
+
+  .admin-cabecera {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-cabecera .fila-botones {
+    justify-content: space-between;
+  }
+
+  /* Tabla de admin -> tarjetas apiladas */
+  .tabla-contenedor {
+    border: none;
+    overflow: visible;
+  }
+
+  .tabla-admin,
+  .tabla-admin tbody,
+  .tabla-admin tr,
+  .tabla-admin td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabla-admin {
+    background: none;
+  }
+
+  .tabla-admin thead {
+    display: none;
+  }
+
+  .tabla-admin tr {
+    margin-bottom: 12px;
+    padding: 8px 4px;
+    background-color: var(--fondo-superficie);
+    border: 1px solid var(--borde-suave);
+    border-radius: var(--radio-borde);
+  }
+
+  .tabla-admin td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 12px;
+    border-bottom: none;
+    text-align: right;
+  }
+
+  .tabla-admin td::before {
+    content: attr(data-etiqueta);
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--texto-atenuado);
+    text-align: left;
+  }
+
+  .celda-descripcion {
+    max-width: none;
+  }
+
+  .tabla-admin .celda-acciones {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 10px;
+    margin-top: 4px;
+    border-top: 1px solid var(--borde-suave);
+  }
+
+  .tabla-admin .celda-acciones::before {
+    display: none;
+  }
+
+  .celda-acciones .acciones {
+    justify-content: flex-end;
+  }
+}
+
+/* Móviles */
+@media (max-width: 480px) {
+  .barra-superior {
+    padding: 0 10px;
+  }
+
+  /* Solo iconos en los botones de la cabecera */
+  .barra-superior .texto-boton,
+  .marca-badge {
+    display: none;
+  }
+
+  .barra-superior .boton-tactil {
+    padding: 10px;
+  }
+
+  .marca-app {
+    gap: 10px;
+  }
+
+  .marca-nombre {
+    font-size: 1.1rem;
+  }
+
+  .selector-plantas .boton-tactil {
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+
+  .notificacion-flotante {
+    top: auto;
+    bottom: 16px;
+    left: 12px;
+    right: 12px;
+    max-width: none;
+  }
+
+  /* Paneles inferiores a todo el ancho */
+  .tarjeta-espacio,
+  .barra-confirmacion {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    transform: none;
+    max-width: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .barra-confirmacion-botones > * {
+    flex: 1;
+  }
+
+  .rejilla-tipos {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-panel,
+  .tarjeta-login {
+    padding: 20px;
+  }
+
+  .acciones .boton-tactil {
+    flex: 1;
+  }
 }

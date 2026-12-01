@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../contexto/AuthContext';
 import { peticion } from '../servicios/api';
 import FormularioIncidencia from '../componentes/FormularioIncidencia';
+import MarcaApp from '../componentes/MarcaApp';
 
 const FILTROS = [
   { valor: 'activa', etiqueta: 'Activas' },
@@ -110,15 +111,24 @@ export default function PaginaAdmin() {
   return (
     <div className="pagina-admin">
       <header className="barra-superior" role="banner">
-        <div className="marca-app">
-          <span>AccessiRoute</span>
-          <span className="marca-badge">Administración</span>
-        </div>
-        <div className="fila-botones">
-          <span className="texto-ayuda">Sesión: <strong>{usuario?.nombre_usuario}</strong></span>
-          <Link to="/" className="boton-tactil boton-secundario">Volver al mapa</Link>
-          <button type="button" className="boton-tactil boton-secundario" onClick={logout}>
-            Cerrar sesión
+        <MarcaApp etiqueta="Administración" />
+        <div className="barra-acciones">
+          <span className="texto-ayuda solo-escritorio">Sesión: <strong>{usuario?.nombre_usuario}</strong></span>
+          <Link to="/" className="boton-tactil boton-fantasma" aria-label="Volver al mapa">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+              <line x1="8" y1="2" x2="8" y2="18" />
+              <line x1="16" y1="6" x2="16" y2="22" />
+            </svg>
+            <span className="texto-boton">Volver al mapa</span>
+          </Link>
+          <button type="button" className="boton-tactil boton-fantasma" onClick={logout} aria-label="Cerrar sesión">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span className="texto-boton">Cerrar sesión</span>
           </button>
         </div>
       </header>
@@ -176,19 +186,19 @@ export default function PaginaAdmin() {
               <tbody>
                 {incidencias.map((inc) => (
                   <tr key={inc.id}>
-                    <td>{inc.id}</td>
-                    <td>{inc.nombre_espacio}</td>
-                    <td>Bloque {inc.bloque} · P{inc.planta}</td>
-                    <td>
+                    <td data-etiqueta="#">{inc.id}</td>
+                    <td data-etiqueta="Espacio">{inc.nombre_espacio}</td>
+                    <td data-etiqueta="Ubicación">Bloque {inc.bloque} · P{inc.planta}</td>
+                    <td data-etiqueta="Tipo">
                       <span className="punto-color" style={{ backgroundColor: inc.color_tipo || '#f59e0b' }} aria-hidden="true" />
                       {inc.nombre_tipo || inc.tipo}
                     </td>
-                    <td className="celda-descripcion">{inc.descripcion || '—'}</td>
-                    <td>
+                    <td data-etiqueta="Descripción" className="celda-descripcion">{inc.descripcion || '—'}</td>
+                    <td data-etiqueta="Estado">
                       <span className={`etiqueta-estado estado-${inc.estado}`}>{inc.estado}</span>
                     </td>
-                    <td>{formatearFecha(inc.fecha_incidencia)}</td>
-                    <td>
+                    <td data-etiqueta="Fecha">{formatearFecha(inc.fecha_incidencia)}</td>
+                    <td data-etiqueta="Acciones" className="celda-acciones">
                       {pendienteBorrar === inc.id ? (
                         <div className="acciones">
                           <span>¿Borrar?</span>
