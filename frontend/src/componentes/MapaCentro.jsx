@@ -287,52 +287,28 @@ export default function MapaCentro({
 
       {/* Banner de aviso en modo reporte */}
       {modoReporte && (
-        <div style={{
-          position: 'absolute',
-          top: '16px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          zIndex: 1000,
-          backgroundColor: '#dc2626',
-          color: '#ffffff',
-          padding: '10px 20px',
-          borderRadius: '10px',
-          fontWeight: 700,
-          boxShadow: '0 4px 15px rgba(0,0,0,0.5)',
-          border: '2px solid #ffffff'
-        }}>
+        <div className="banner-reporte">
           MODO REPORTE: Toca en el mapa donde esta el problema ({tipoIncidenciaAReportar})
         </div>
       )}
 
       {/* Selector de plantas */}
-      <div style={{
-        position: 'absolute',
-        top: '16px',
-        right: '16px',
-        zIndex: 1000,
-        display: 'flex',
-        gap: '8px',
-        backgroundColor: 'rgba(15, 23, 42, 0.85)',
-        padding: '6px',
-        borderRadius: '12px',
-        border: '1px solid var(--borde-suave)'
-      }}>
+      <div className="selector-plantas" role="group" aria-label="Seleccionar planta">
         <button
           type="button"
           onClick={() => setPlanta(1)}
+          aria-pressed={planta === 1}
           className={`boton-tactil ${planta === 1 ? 'boton-primario' : ''}`}
-          style={{ minHeight: '40px', padding: '8px 16px', fontSize: '0.95rem' }}
         >
-          Planta 1 (Baja)
+          Planta 1 <span className="solo-escritorio">(Baja)</span>
         </button>
         <button
           type="button"
           onClick={() => setPlanta(2)}
+          aria-pressed={planta === 2}
           className={`boton-tactil ${planta === 2 ? 'boton-primario' : ''}`}
-          style={{ minHeight: '40px', padding: '8px 16px', fontSize: '0.95rem' }}
         >
-          Planta 2 (Alta)
+          Planta 2 <span className="solo-escritorio">(Alta)</span>
         </button>
       </div>
 
@@ -509,21 +485,7 @@ export default function MapaCentro({
 
       {/* Barra inferior de confirmacion en modo reporte */}
       {modoReporte && (
-        <div style={{
-          position: 'absolute',
-          bottom: '24px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          zIndex: 1000,
-          backgroundColor: 'rgba(15, 23, 42, 0.95)',
-          border: '2px solid var(--color-peligro)',
-          borderRadius: '12px',
-          padding: '14px 20px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '16px',
-          boxShadow: 'var(--sombra-panel)'
-        }}>
+        <div className="barra-confirmacion">
           <div>
             <div style={{ fontWeight: 700, color: 'var(--color-peligro)' }}>
               {puntoReporte ? 'Punto fijado en el mapa' : 'Toca el mapa en el lugar exacto'}
@@ -537,7 +499,7 @@ export default function MapaCentro({
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div className="barra-confirmacion-botones">
             <button
               type="button"
               disabled={
