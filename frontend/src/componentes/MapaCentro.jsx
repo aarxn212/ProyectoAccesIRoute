@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
-import { MapContainer, ImageOverlay, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
+// Componente del mapa interactivo con Leaflet y trazado de rutas
+import { useState, useEffect, useRef } from 'react';
+import { MapContainer, ImageOverlay, Marker, Popup, Polyline, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import imagenPlano from '../assets/plano-instituto.png';
-import { API_URL } from '../config';
 
 // Medidas reales del plano arquitectonico
 const ANCHO_PLANO = 1440;
@@ -13,7 +13,7 @@ const LIMITES_PLANO = [
   [ALTO_PLANO, ANCHO_PLANO]
 ];
 
-// Emojis segun el tipo de espacio
+// Emojis segun el tipo de espacio para los marcadores del mapa
 const EMOJIS_TIPO = {
   entrada: '🚪',
   aula: '📚',
@@ -32,10 +32,10 @@ function AjustarPlanoPantalla() {
   useEffect(() => {
     function centrarYAdaptar() {
       mapa.invalidateSize();
-      const tamaño = mapa.getSize();
-      if (!tamaño || tamaño.x <= 0) return;
+      const tamano = mapa.getSize();
+      if (!tamano || tamano.x <= 0) return;
 
-      const escala = Math.max(tamaño.x / ANCHO_PLANO, tamaño.y / ALTO_PLANO);
+      const escala = Math.max(tamano.x / ANCHO_PLANO, tamano.y / ALTO_PLANO);
       const zoom = Math.log2(escala);
 
       mapa.setMinZoom(-5);
@@ -69,7 +69,7 @@ function ClicEnPlano({ activo, onCoordenadas }) {
 }
 
 // Generar icono del marcador para Leaflet
-function obtenerIconoEspacio(espacio, tieneIncidencia) {
+function obtenerIconoEspacio(espacio, tieneIncidencia, estaEnRuta, esOrigen, esDestino) {
   let emoji = EMOJIS_TIPO[espacio.tipo] || '📚';
   let colorFondo = '#2563eb';
 
@@ -96,7 +96,25 @@ function obtenerIconoEspacio(espacio, tieneIncidencia) {
   if (tieneIncidencia) {
     emoji = '🚨';
     colorFondo = '#ef4444';
+  } else if (esOrigen) {
+    emoji = '📍';
+    colorFondo = '#16a34a';
+  } else if (esDestino) {
+    emoji = '🏁';
+    colorFondo = '#f59e0b';
   }
+
+  const borde = esOrigen
+    ? '3px solid #22c55e'
+    : esDestino
+      ? '3px solid #fbbf24'
+      : estaEnRuta
+        ? '3px solid #38bdf8'
+        : '2px solid #ffffff';
+
+  const sombra = (estaEnRuta || esOrigen || esDestino)
+    ? '0 0 16px rgba(56, 189, 248, 0.9)'
+    : '0 4px 10px rgba(0,0,0,0.5)';
 
   return L.divIcon({
     className: 'icono-marcador-contenedor',
@@ -110,8 +128,8 @@ function obtenerIconoEspacio(espacio, tieneIncidencia) {
         align-items: center;
         justify-content: center;
         font-size: 18px;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-        border: 2px solid #ffffff;
+        box-shadow: ${sombra};
+        border: ${borde};
       ">
         ${emoji}
       </div>
@@ -175,11 +193,13 @@ const iconoChincheta = L.divIcon({
 export default function MapaCentro({
   onSeleccionarEspacio,
   onReportarEspacio,
+  onCargarEspacios,
   modoReporte = false,
   tipoIncidenciaAReportar = null,
   onConfirmarReporte,
   onCancelarReporte,
-  actualizadorIncidencias = 0
+  actualizadorIncidencias = 0,
+  rutaActiva = []
 }) {
   const [espacios, setEspacios] = useState([]);
   const [incidencias, setIncidencias] = useState([]);
@@ -191,11 +211,12 @@ export default function MapaCentro({
   useEffect(() => {
     async function cargarDatos() {
       try {
-        const resEspacios = await fetch(`${API_URL}/api/espacios`);
+        const resEspacios = await fetch('http://localhost:3001/api/espacios');
         const listaEspacios = await resEspacios.json();
         setEspacios(listaEspacios);
+        if (onCargarEspacios) onCargarEspacios(listaEspacios);
 
-        const resIncidencias = await fetch(`${API_URL}/api/incidencias`);
+        const resIncidencias = await fetch('http://localhost:3001/api/incidencias');
         const listaIncidencias = await resIncidencias.json();
         setIncidencias(listaIncidencias);
       } catch (error) {
@@ -206,7 +227,23 @@ export default function MapaCentro({
     }
 
     cargarDatos();
-  }, [actualizadorIncidencias]);
+  }, [actualizadorIncidencias, onCargarEspacios]);
+
+  const ultimaRutaProcesadaRef = useRef('');
+
+  // Al calcular una nueva ruta activa, cambiar la planta a la del origen solo una vez
+  useEffect(() => {
+    const claveRutaActual = (rutaActiva || []).join(',');
+    if (claveRutaActual && claveRutaActual !== ultimaRutaProcesadaRef.current && espacios.length > 0) {
+      ultimaRutaProcesadaRef.current = claveRutaActual;
+      const primerEspacio = espacios.find((e) => e.id === rutaActiva[0]);
+      if (primerEspacio && primerEspacio.planta) {
+        setPlanta(primerEspacio.planta);
+      }
+    } else if (!claveRutaActual) {
+      ultimaRutaProcesadaRef.current = '';
+    }
+  }, [rutaActiva, espacios]);
 
   useEffect(() => {
     if (!modoReporte) setPuntoReporte(null);
@@ -221,7 +258,13 @@ export default function MapaCentro({
     (i) => i.planta === planta && i.coord_x !== null && i.coord_y !== null
   );
 
-  // Buscar el espacio mas cercano al tocar la pantalla
+  // Puntos de la ruta activa que corresponden a la planta visible
+  const puntosRuta = (rutaActiva || [])
+    .map((id) => espacios.find((e) => e.id === id))
+    .filter((e) => e && e.planta === planta && e.coord_x !== null && e.coord_y !== null)
+    .map((e) => [e.coord_y, e.coord_x]);
+
+  // Buscar el espacio mas cercano al tocar la pantalla en modo reporte
   const espacioMasCercano = puntoReporte
     ? espaciosPlanta.reduce((masCercano, actual) => {
         const distActual = Math.hypot(actual.coord_x - puntoReporte.coord_x, actual.coord_y - puntoReporte.coord_y);
@@ -287,6 +330,19 @@ export default function MapaCentro({
         <AjustarPlanoPantalla />
         <ImageOverlay url={imagenPlano} bounds={LIMITES_PLANO} />
 
+        {/* Trazado de la linea de ruta activa en la planta actual */}
+        {puntosRuta.length > 1 && (
+          <Polyline
+            positions={puntosRuta}
+            pathOptions={{
+              color: '#38bdf8',
+              weight: 8,
+              opacity: 0.9,
+              dashArray: '10, 14'
+            }}
+          />
+        )}
+
         <ClicEnPlano
           activo={modoReporte}
           onCoordenadas={(coords) => setPuntoReporte(coords)}
@@ -317,17 +373,21 @@ export default function MapaCentro({
         {/* Marcadores de los espacios */}
         {espaciosPlanta.map((espacio) => {
           const tieneIncidencia = Boolean(espacio.tiene_incidencia || incidencias.some((i) => i.id_espacio === espacio.id));
+          const estaEnRuta = (rutaActiva || []).includes(espacio.id);
+          const esOrigen = rutaActiva && rutaActiva.length > 0 && rutaActiva[0] === espacio.id;
+          const esDestino = rutaActiva && rutaActiva.length > 0 && rutaActiva[rutaActiva.length - 1] === espacio.id;
+
           return (
             <Marker
               key={`espacio-${espacio.id}`}
               position={[espacio.coord_y, espacio.coord_x]}
-              icon={obtenerIconoEspacio(espacio, tieneIncidencia)}
+              icon={obtenerIconoEspacio(espacio, tieneIncidencia, estaEnRuta, esOrigen, esDestino)}
               eventHandlers={{
                 click: (e) => {
                   if (e.originalEvent) e.originalEvent.stopPropagation();
                   if (modoReporte) {
                     if (tieneIncidencia) {
-                      alert('Este espacio ya tiene una incidencia activa registrada. No se pueden marcar más.');
+                      alert('Este espacio ya tiene una incidencia activa registrada. No se pueden marcar mas.');
                       return;
                     }
                     setPuntoReporte({ coord_x: espacio.coord_x, coord_y: espacio.coord_y });
@@ -433,9 +493,9 @@ export default function MapaCentro({
             <div style={{ fontSize: '0.85rem', color: 'var(--texto-secundario)' }}>
               {puntoReporte && espacioMasCercano
                 ? (espacioMasCercano.espacio.tiene_incidencia || incidencias.some((i) => i.id_espacio === espacioMasCercano.espacio.id)
-                    ? `⚠️ ${espacioMasCercano.espacio.nombre} ya tiene incidencia activa. No se pueden marcar más.`
-                    : `Espacio más cercano: ${espacioMasCercano.espacio.nombre}`)
-                : 'Indica la posición de la avería o barrera'}
+                    ? `Aviso: ${espacioMasCercano.espacio.nombre} ya tiene incidencia activa. No se pueden marcar mas.`
+                    : `Espacio mas cercano: ${espacioMasCercano.espacio.nombre}`)
+                : 'Indica la posicion de la averia o barrera'}
             </div>
           </div>
 

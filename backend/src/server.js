@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import rutasEspacios from './rutas/espacios.js';
 import rutasIncidencias from './rutas/incidencias.js';
 import rutasAuth from './rutas/auth.js';
+import rutasNavegacion from './rutas/rutas.js';
 
 dotenv.config();
 
@@ -23,6 +24,7 @@ app.use(express.json());
 app.use('/api/espacios', rutasEspacios);
 app.use('/api/incidencias', rutasIncidencias);
 app.use('/api/auth', rutasAuth);
+app.use('/api/rutas', rutasNavegacion);
 
 // Health check para saber si la api responde
 app.get('/api/health', (req, res) => {

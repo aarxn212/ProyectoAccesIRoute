@@ -39,6 +39,7 @@ flowchart TD
         T_Conexiones[("conexiones")]
         T_TiposIncidencia[("tipos_incidencia")]
         T_Incidencias[("incidencias")]
+        T_Usuarios[("usuarios")]
     end
 
     subgraph Nube ["Google Cloud"]
@@ -103,14 +104,14 @@ erDiagram
 
     conexiones {
         serial id PK
-        varchar id_espacio_origen FK
-        varchar id_espacio_destino FK
-        varchar tipo_conexion "pasillo, puerta, ascensor, escalera"
+        varchar id_espacio_origen FK "Referencia a espacios(id)"
+        varchar id_espacio_destino FK "Referencia a espacios(id)"
+        varchar tipo_conexion "pasillo, puerta, ascensor, escalera, rampa"
         boolean es_accesible "False si incluye tramo de escaleras"
     }
 
     tipos_incidencia {
-        varchar id PK "Clave del tipo (obstaculo, ascensor, puerta, etc.)"
+        varchar id PK "Clave del tipo (obstaculo, ascensor, puerta, rampa, etc.)"
         varchar nombre "Nombre legible para la interfaz táctil"
         text descripcion "Detalle de la tipología de problema"
         varchar color "Código de color hexadecimal (#ea580c)"
@@ -118,11 +119,19 @@ erDiagram
 
     incidencias {
         serial id PK
-        varchar id_espacio FK
+        varchar id_espacio FK "Referencia a espacios(id)"
         varchar tipo FK "Referencia a tipos_incidencia(id)"
         text descripcion "Detalle de la incidencia"
         varchar estado "activa / resuelta"
         timestamp fecha_incidencia "Fecha y hora del reporte"
+    }
+
+    usuarios {
+        serial id PK
+        varchar nombre_usuario UK "Nombre de usuario único para acceso"
+        varchar password_hash "Contraseña hasheada (bcrypt / argon2)"
+        varchar rol "Rol de administración (admin, etc.)"
+        timestamp creado_en "Fecha y hora de creación de la cuenta"
     }
 ```
 
@@ -169,7 +178,7 @@ AccessiRoute implementa `L.CRS.Simple`, definiendo un sistema cartesiano euclidi
 | `POST` | `/api/incidencias` | Registrar nueva incidencia | `{ id_espacio, tipo, descripcion }` |
 | `PATCH` | `/api/incidencias/:id/resolver` | Resolver incidencia | `id` en URL |
 | `DELETE` | `/api/incidencias/:id` | Eliminar incidencia | `id` en URL |
-| `POST` | `/api/rutas/consultar` | Cálculo de ruta con IA | `{ peticionUsuario, soloAccesible, idOrigenForzado, idDestinoForzado }` |
+| `POST` | `/api/rutas/consultar` | Cálculo de ruta accesible (BFS sobre grafo / IA) | `{ idOrigen, idDestino, soloAccesible }` |
 
 ---
 
@@ -288,4 +297,4 @@ Google Maps utiliza proyecciones esféricas terrestres pensadas para exteriores 
 
 ## 10. Licencia y Créditos
 Proyecto desarrollado como Trabajo de Fin de Ciclo en **Desarrollo de Aplicaciones Web (DAW)**.  
-Repositorio oficial: [https://github.com/aarxn212/AccesIRoute](https://github.com/aarxn212/AccesIRoute)
+Repositorio oficial: [https://github.com/aarxn212/ProyectoAccesIRoute](https://github.com/aarxn212/ProyectoAccesIRoute)
