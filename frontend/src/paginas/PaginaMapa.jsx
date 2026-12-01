@@ -1,11 +1,23 @@
-import { useState } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import MapaCentro from '../componentes/MapaCentro';
 import ModalReportar from '../componentes/ModalReportar';
+import ModalRuta from '../componentes/ModalRuta';
 import { API_URL } from '../config';
 
 export default function PaginaMapa() {
   const [espacioSeleccionado, setEspacioSeleccionado] = useState(null);
+  const [espacios, setEspacios] = useState([]);
+
+  // Estados de rutas (normal e IA)
+  const [modalRutaAbierto, setModalRutaAbierto] = useState(false);
+  const [resultadoRuta, setResultadoRuta] = useState(null);
+
+  const manejarCargaEspacios = useCallback((lista) => {
+    setEspacios(lista);
+  }, []);
+
+  const rutaActiva = useMemo(() => resultadoRuta?.ruta || [], [resultadoRuta]);
 
   // Estados del flujo de reporte de incidencias
   const [modalReportarAbierto, setModalReportarAbierto] = useState(false);
@@ -91,6 +103,15 @@ export default function PaginaMapa() {
         </div>
 
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+
+          <button
+            type="button"
+            onClick={() => setModalRutaAbierto(true)}
+            className="boton-tactil boton-primario"
+          >
+            <span>Rutas</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setModalReportarAbierto(true)}
@@ -110,12 +131,66 @@ export default function PaginaMapa() {
         <MapaCentro
           onSeleccionarEspacio={(espacio) => setEspacioSeleccionado(espacio)}
           onReportarEspacio={reportarDesdeEspacio}
+          onCargarEspacios={manejarCargaEspacios}
           modoReporte={modoReporte}
           tipoIncidenciaAReportar={tipoIncidencia}
           onConfirmarReporte={guardarIncidencia}
           onCancelarReporte={cancelarReporte}
           actualizadorIncidencias={actualizadorIncidencias}
+          rutaActiva={rutaActiva}
         />
+
+        {/* Panel flotante de informacion de la ruta calculada */}
+        {resultadoRuta && (
+          <aside
+            style={{
+              position: 'absolute',
+              top: '16px',
+              left: '16px',
+              zIndex: 1000,
+              backgroundColor: 'rgba(15, 23, 42, 0.95)',
+              border: '2px solid var(--color-primario)',
+              borderRadius: '12px',
+              padding: '14px 18px',
+              boxShadow: 'var(--sombra-panel)',
+              maxWidth: '380px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+              <span style={{ fontWeight: 700, color: '#38bdf8', fontSize: '0.95rem' }}>
+                Ruta Activa en el Mapa
+              </span>
+              <button
+                type="button"
+                onClick={() => setResultadoRuta(null)}
+                style={{
+                  background: 'transparent',
+                  border: '1px solid var(--borde-suave)',
+                  color: 'var(--texto-atenuado)',
+                  padding: '3px 8px',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  fontSize: '0.8rem'
+                }}
+              >
+                Limpiar ruta
+              </button>
+            </div>
+
+            <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--texto-principal)' }}>
+              {resultadoRuta.motivo}
+            </p>
+
+            {resultadoRuta.barreras_evitadas && resultadoRuta.barreras_evitadas.length > 0 && (
+              <div style={{ fontSize: '0.78rem', color: '#fbbf24', marginTop: '2px' }}>
+                Aviso: Se han evitado {resultadoRuta.barreras_evitadas.length} barreras o pasos inaccesibles.
+              </div>
+            )}
+          </aside>
+        )}
 
         {/* Tarjeta de informacion del espacio seleccionado */}
         {espacioSeleccionado && (
@@ -196,7 +271,14 @@ export default function PaginaMapa() {
         )}
       </main>
 
-      {/* Modal para elegir tipo de incidencia */}
+      {/* Modales */}
+      <ModalRuta
+        abierto={modalRutaAbierto}
+        onCerrar={() => setModalRutaAbierto(false)}
+        espacios={espacios}
+        onRutaCalculada={(datos) => setResultadoRuta(datos)}
+      />
+
       <ModalReportar
         abierto={modalReportarAbierto}
         onCerrar={() => setModalReportarAbierto(false)}
