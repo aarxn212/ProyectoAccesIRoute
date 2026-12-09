@@ -1,6 +1,7 @@
 // Modal para calcular rutas normales (por grafo) o asistidas por IA
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { API_URL } from '../config';
+import useReconocimientoVoz from '../hooks/useReconocimientoVoz';
 
 export default function ModalRuta({ abierto, onCerrar, espacios = [], onRutaCalculada }) {
   const [modo, setModo] = useState('normal'); // 'normal' | 'ia'
@@ -10,6 +11,30 @@ export default function ModalRuta({ abierto, onCerrar, espacios = [], onRutaCalc
   const [soloAccesible, setSoloAccesible] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
+
+  // Dictado por voz: lo que se dice se anade detras de lo que ya habia escrito
+  const textoPrevioRef = useRef('');
+  const voz = useReconocimientoVoz({
+    onTexto: (dictado) => {
+      const previo = textoPrevioRef.current;
+      setPeticionTexto(previo ? `${previo} ${dictado}` : dictado);
+    }
+  });
+  const { escuchando, parar: pararVoz } = voz;
+
+  function alternarMicrofono() {
+    if (voz.escuchando) {
+      voz.parar();
+    } else {
+      textoPrevioRef.current = peticionTexto.trim();
+      voz.empezar();
+    }
+  }
+
+  // Apagar el microfono al cerrar el modal o salir del modo IA
+  useEffect(() => {
+    if ((!abierto || modo !== 'ia') && escuchando) pararVoz();
+  }, [abierto, modo, escuchando, pararVoz]);
 
   if (!abierto) return null;
 
@@ -207,24 +232,54 @@ export default function ModalRuta({ abierto, onCerrar, espacios = [], onRutaCalc
               <label htmlFor="peticion-ia" style={{ display: 'block', marginBottom: '6px', fontWeight: 600 }}>
                 Peticion en lenguaje natural (IA):
               </label>
-              <input
-                id="peticion-ia"
-                type="text"
-                placeholder="Ej: Estoy en la entrada principal y quiero ir al aula A-04 sin escaleras"
-                value={peticionTexto}
-                onChange={(e) => setPeticionTexto(e.target.value)}
-                style={{
-                  width: '100%',
-                  minHeight: '44px',
-                  padding: '10px 14px',
-                  borderRadius: '8px',
-                  border: '1px solid var(--borde-suave)',
-                  backgroundColor: 'var(--fondo-principal)',
-                  color: 'var(--texto-principal)',
-                  fontSize: '0.95rem',
-                  boxSizing: 'border-box'
-                }}
-              />
+              <div className="campo-con-microfono">
+                <input
+                  id="peticion-ia"
+                  type="text"
+                  placeholder={escuchando ? 'Escuchando... habla ahora' : 'Ej: Estoy en la entrada principal y quiero ir al aula A-04 sin escaleras'}
+                  value={peticionTexto}
+                  onChange={(e) => setPeticionTexto(e.target.value)}
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    minHeight: '44px',
+                    padding: '10px 14px',
+                    borderRadius: '8px',
+                    border: '1px solid var(--borde-suave)',
+                    backgroundColor: 'var(--fondo-principal)',
+                    color: 'var(--texto-principal)',
+                    fontSize: '0.95rem',
+                    boxSizing: 'border-box'
+                  }}
+                />
+                {voz.soportado && (
+                  <button
+                    type="button"
+                    onClick={alternarMicrofono}
+                    disabled={cargando}
+                    className={`boton-microfono ${escuchando ? 'boton-microfono--activo' : ''}`}
+                    aria-pressed={escuchando}
+                    aria-label={escuchando ? 'Parar dictado por voz' : 'Dictar petición por voz'}
+                    title={escuchando ? 'Parar dictado' : 'Dictar por voz'}
+                  >
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="9" y="2" width="6" height="12" rx="3" />
+                      <path d="M5 10v1a7 7 0 0 0 14 0v-1" />
+                      <line x1="12" y1="18" x2="12" y2="22" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+              {escuchando && (
+                <p role="status" style={{ margin: '6px 0 0', fontSize: '0.8rem', color: 'var(--texto-secundario)' }}>
+                  Escuchando... pulsa el micrófono otra vez para parar.
+                </p>
+              )}
+              {voz.errorVoz && (
+                <p role="alert" style={{ margin: '6px 0 0', fontSize: '0.8rem', color: '#fca5a5' }}>
+                  {voz.errorVoz}
+                </p>
+              )}
             </div>
           )}
 
