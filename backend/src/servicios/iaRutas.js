@@ -288,7 +288,10 @@ export async function calcularRutaConIA({ peticionUsuario = '', idOrigenForzado 
   const { espacios, conexiones, incidenciasActivas, bloqueados, mapaEspacios } = await obtenerDatosGrafo();
 
   const claveApi = process.env.GEMINI_API_KEY;
-  const tieneClaveValida = Boolean(claveApi && claveApi !== 'tu_api_key_de_gemini' && claveApi.startsWith('AIzaSy'));
+  const tieneClaveValida = Boolean(
+  claveApi && claveApi.trim() !== '' &&
+  claveApi !== 'tu_api_key_de_gemini'
+);
 
   let origenFinal = idOrigenForzado;
   let destinoFinal = idDestinoForzado;

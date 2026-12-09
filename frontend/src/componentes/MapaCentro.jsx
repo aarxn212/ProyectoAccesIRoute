@@ -4,6 +4,7 @@ import { MapContainer, ImageOverlay, Marker, Popup, Polyline, useMap, useMapEven
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import imagenPlano from '../assets/plano-instituto.png';
+import { API_URL } from '../config';
 
 // Medidas reales del plano arquitectonico
 const ANCHO_PLANO = 1440;
@@ -211,12 +212,12 @@ export default function MapaCentro({
   useEffect(() => {
     async function cargarDatos() {
       try {
-        const resEspacios = await fetch('http://localhost:3001/api/espacios');
+        const resEspacios = await fetch(`${API_URL}/api/espacios`);
         const listaEspacios = await resEspacios.json();
         setEspacios(listaEspacios);
         if (onCargarEspacios) onCargarEspacios(listaEspacios);
 
-        const resIncidencias = await fetch('http://localhost:3001/api/incidencias');
+        const resIncidencias = await fetch(`${API_URL}/api/incidencias`);
         const listaIncidencias = await resIncidencias.json();
         setIncidencias(listaIncidencias);
       } catch (error) {

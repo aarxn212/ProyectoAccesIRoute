@@ -109,7 +109,7 @@ select:focus-visible {
     background-color: var(--color-primario-hover);
 }
 
-/* Botón flotante de Reportar Incidencia (Estilo Waze) */
+/* Boton flotante de Reportar Incidencia */
 .boton-reportar {
     background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
     color: #ffffff;
