@@ -894,3 +894,57 @@ button:disabled {
         max-width: none;
     }
 }
+
+/* ===== Dictado por voz (modal de rutas) ===== */
+.campo-con-microfono {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.boton-microfono {
+  flex-shrink: 0;
+  width: 48px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--borde-suave);
+  background-color: var(--fondo-elevado);
+  color: var(--texto-principal);
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.boton-microfono:hover:not(:disabled) {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+.boton-microfono:focus-visible {
+  outline: 3px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.boton-microfono:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.boton-microfono--activo,
+.boton-microfono--activo:hover:not(:disabled) {
+  background-color: var(--color-peligro);
+  border-color: var(--color-peligro);
+  color: #ffffff;
+  animation: pulso-microfono 1.4s ease-out infinite;
+}
+
+@keyframes pulso-microfono {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+  100% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boton-microfono--activo { animation: none; }
+}
