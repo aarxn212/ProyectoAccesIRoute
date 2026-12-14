@@ -633,6 +633,18 @@ button:disabled {
     border-color: #ef4444;
 }
 
+.tarjeta-espacio-botones {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .tarjeta-espacio-botones > * {
+        flex: 1;
+    }
+}
+
 .notificacion-flotante {
     position: absolute;
     top: 16px;

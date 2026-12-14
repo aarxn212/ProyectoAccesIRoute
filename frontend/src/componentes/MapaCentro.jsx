@@ -1,6 +1,6 @@
 // Componente del mapa interactivo con Leaflet y trazado de rutas
 import { useState, useEffect, useRef } from 'react';
-import { MapContainer, ImageOverlay, Marker, Popup, Polyline, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, ImageOverlay, Marker, Polyline, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import imagenPlano from '../assets/plano-instituto.png';
@@ -54,8 +54,8 @@ function AjustarPlanoPantalla() {
   return null;
 }
 
-// Detectar toques en el mapa al reportar
-function ClicEnPlano({ activo, onCoordenadas }) {
+// Detectar toques en el mapa: en modo reporte fija el punto, si no cierra la tarjeta abierta
+function ClicEnPlano({ activo, onCoordenadas, onClicFondo }) {
   useMapEvents({
     click(evento) {
       if (activo && onCoordenadas) {
@@ -63,6 +63,8 @@ function ClicEnPlano({ activo, onCoordenadas }) {
           coord_x: Math.round(evento.latlng.lng),
           coord_y: Math.round(evento.latlng.lat)
         });
+      } else if (!activo && onClicFondo) {
+        onClicFondo();
       }
     }
   });
@@ -193,7 +195,6 @@ const iconoChincheta = L.divIcon({
 
 export default function MapaCentro({
   onSeleccionarEspacio,
-  onReportarEspacio,
   onCargarEspacios,
   modoReporte = false,
   tipoIncidenciaAReportar = null,
@@ -266,6 +267,18 @@ export default function MapaCentro({
     .map((e) => [e.coord_y, e.coord_x]);
 
   // Buscar el espacio mas cercano al tocar la pantalla en modo reporte
+  // Abrir la tarjeta fija del espacio (sustituye a los popups de Leaflet, que movian el mapa
+  // y quedaban cortados bajo la cabecera en los marcadores de arriba)
+  function seleccionar(espacio) {
+    if (!onSeleccionarEspacio) return;
+    const incidencia = incidencias.find((i) => i.id_espacio === espacio.id) || null;
+    onSeleccionarEspacio({
+      ...espacio,
+      tiene_incidencia: Boolean(espacio.tiene_incidencia || incidencia),
+      incidencia
+    });
+  }
+
   const espacioMasCercano = puntoReporte
     ? espaciosPlanta.reduce((masCercano, actual) => {
         const distActual = Math.hypot(actual.coord_x - puntoReporte.coord_x, actual.coord_y - puntoReporte.coord_y);
@@ -347,28 +360,27 @@ export default function MapaCentro({
         <ClicEnPlano
           activo={modoReporte}
           onCoordenadas={(coords) => setPuntoReporte(coords)}
+          onClicFondo={() => onSeleccionarEspacio?.(null)}
         />
 
         {modoReporte && puntoReporte && (
           <Marker position={[puntoReporte.coord_y, puntoReporte.coord_x]} icon={iconoChincheta} />
         )}
 
-        {/* Marcadores de incidencias activas */}
+        {/* Marcadores de incidencias activas (al tocarlos se abre la tarjeta de su espacio) */}
         {incidenciasPlanta.map((inc) => (
           <Marker
             key={`inc-${inc.id}`}
             position={[inc.coord_y, inc.coord_x]}
             icon={obtenerIconoIncidencia(inc)}
-          >
-            <Popup>
-              <div style={{ padding: '4px', minWidth: '180px' }}>
-                <h4 style={{ margin: '0 0 4px', color: '#dc2626' }}>Incidencia activa</h4>
-                <p style={{ margin: '0 0 4px', fontWeight: 600 }}>{inc.nombre_tipo || inc.tipo}</p>
-                <p style={{ margin: '0', fontSize: '0.85rem', color: '#475569' }}>{inc.nombre_espacio}</p>
-                {inc.descripcion && <p style={{ margin: '4px 0 0', fontStyle: 'italic', fontSize: '0.8rem' }}>"{inc.descripcion}"</p>}
-              </div>
-            </Popup>
-          </Marker>
+            eventHandlers={{
+              click: () => {
+                if (modoReporte) return;
+                const espacio = espacios.find((e) => e.id === inc.id_espacio);
+                if (espacio) seleccionar(espacio);
+              }
+            }}
+          />
         ))}
 
         {/* Marcadores de los espacios */}
@@ -384,102 +396,19 @@ export default function MapaCentro({
               position={[espacio.coord_y, espacio.coord_x]}
               icon={obtenerIconoEspacio(espacio, tieneIncidencia, estaEnRuta, esOrigen, esDestino)}
               eventHandlers={{
-                click: (e) => {
-                  if (e.originalEvent) e.originalEvent.stopPropagation();
+                click: () => {
                   if (modoReporte) {
                     if (tieneIncidencia) {
-                      alert('Este espacio ya tiene una incidencia activa registrada. No se pueden marcar mas.');
+                      alert('Este espacio ya tiene una incidencia activa registrada. No se pueden marcar más.');
                       return;
                     }
                     setPuntoReporte({ coord_x: espacio.coord_x, coord_y: espacio.coord_y });
+                    return;
                   }
+                  seleccionar(espacio);
                 }
               }}
-            >
-              <Popup>
-                <div style={{
-                  padding: '8px 10px',
-                  minWidth: '200px',
-                  borderRadius: '8px',
-                  backgroundColor: tieneIncidencia ? '#fef2f2' : '#ffffff',
-                  border: tieneIncidencia ? '2px solid #ef4444' : '1px solid #cbd5e1'
-                }}>
-                  {tieneIncidencia && (
-                    <div style={{
-                      backgroundColor: '#fee2e2',
-                      color: '#b91c1c',
-                      padding: '4px 8px',
-                      borderRadius: '4px',
-                      fontWeight: 700,
-                      fontSize: '0.75rem',
-                      textTransform: 'uppercase',
-                      marginBottom: '6px',
-                      display: 'inline-block'
-                    }}>
-                      Aviso de incidencia
-                    </div>
-                  )}
-
-                  <h3 style={{ margin: '0 0 4px', fontSize: '1rem', color: '#0f172a' }}>{espacio.nombre}</h3>
-                  <p style={{ margin: '0 0 6px', fontSize: '0.85rem', color: '#475569' }}>
-                    Bloque {espacio.bloque} - Planta {espacio.planta}
-                  </p>
-
-                  <p style={{
-                    margin: '0 0 10px',
-                    fontSize: '0.82rem',
-                    fontWeight: 700,
-                    color: tieneIncidencia ? '#dc2626' : (espacio.es_accesible ? '#15803d' : '#b91c1c')
-                  }}>
-                    {tieneIncidencia
-                      ? 'Inaccesible por incidencia activa'
-                      : (espacio.es_accesible
-                          ? 'Adaptat per movilitat reducida'
-                          : 'Acceso no adaptado para movilidad reducida')}
-                  </p>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    {onSeleccionarEspacio && (
-                      <button
-                        type="button"
-                        onClick={() => onSeleccionarEspacio({ ...espacio, tiene_incidencia: tieneIncidencia })}
-                        style={{
-                          padding: '8px',
-                          backgroundColor: '#2563eb',
-                          color: '#ffffff',
-                          border: 'none',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                          fontWeight: 600,
-                          fontSize: '0.85rem'
-                        }}
-                      >
-                        Seleccionar espacio
-                      </button>
-                    )}
-
-                    {!tieneIncidencia && onReportarEspacio && (
-                      <button
-                        type="button"
-                        onClick={() => onReportarEspacio(espacio)}
-                        style={{
-                          padding: '8px',
-                          backgroundColor: '#dc2626',
-                          color: '#ffffff',
-                          border: 'none',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                          fontWeight: 600,
-                          fontSize: '0.85rem'
-                        }}
-                      >
-                        Reportar incidencia
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </Popup>
-            </Marker>
+            />
           );
         })}
       </MapContainer>

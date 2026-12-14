@@ -52,6 +52,7 @@ export default function PaginaMapa() {
             // Si se pulso el boton de arriba, pedimos tocar el mapa
             setTipoIncidencia(tipo);
             setDescripcionReporte(descripcion || "");
+            setEspacioSeleccionado(null); // la tarjeta taparia la barra de confirmacion
             setModoReporte(true);
         }
     }
@@ -183,7 +184,6 @@ export default function PaginaMapa() {
             <main style={{ flex: 1, position: "relative", overflow: "hidden" }}>
                 <MapaCentro
                     onSeleccionarEspacio={espacio => setEspacioSeleccionado(espacio)}
-                    onReportarEspacio={reportarDesdeEspacio}
                     onCargarEspacios={manejarCargaEspacios}
                     modoReporte={modoReporte}
                     tipoIncidenciaAReportar={tipoIncidencia}
@@ -263,24 +263,42 @@ export default function PaginaMapa() {
                                 {espacioSeleccionado.tiene_incidencia
                                     ? "Inaccesible por incidencia activa"
                                     : espacioSeleccionado.es_accesible
-                                      ? "Adaptat per movilitat reducida"
+                                      ? "Adaptado para movilidad reducida"
                                       : "Acceso no adaptado para movilidad reducida"}
                             </p>
+                            {espacioSeleccionado.incidencia && (
+                                <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "#fecaca" }}>
+                                    {espacioSeleccionado.incidencia.nombre_tipo || espacioSeleccionado.incidencia.tipo}
+                                    {espacioSeleccionado.incidencia.descripcion &&
+                                        ` — "${espacioSeleccionado.incidencia.descripcion}"`}
+                                </p>
+                            )}
                         </div>
-                        <button
-                            type="button"
-                            onClick={() => setEspacioSeleccionado(null)}
-                            style={{
-                                background: "transparent",
-                                color: "var(--texto-atenuado)",
-                                border: "1px solid var(--borde-suave)",
-                                padding: "6px 12px",
-                                borderRadius: "6px",
-                                cursor: "pointer",
-                            }}
-                        >
-                            Cerrar
-                        </button>
+                        <div className="tarjeta-espacio-botones">
+                            {!espacioSeleccionado.tiene_incidencia && (
+                                <button
+                                    type="button"
+                                    className="boton-tactil boton-reportar boton-pequeno"
+                                    onClick={() => reportarDesdeEspacio(espacioSeleccionado)}
+                                >
+                                    Reportar incidencia
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setEspacioSeleccionado(null)}
+                                style={{
+                                    background: "transparent",
+                                    color: "var(--texto-atenuado)",
+                                    border: "1px solid var(--borde-suave)",
+                                    padding: "6px 12px",
+                                    borderRadius: "6px",
+                                    cursor: "pointer",
+                                }}
+                            >
+                                Cerrar
+                            </button>
+                        </div>
                     </aside>
                 )}
 
