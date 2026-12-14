@@ -24,7 +24,6 @@ export default function useReconocimientoVoz({ idioma = 'es-ES', onTexto }) {
     onTextoRef.current = onTexto;
   });
 
-  // Cortar el microfono si el componente se desmonta
   useEffect(() => () => reconocimientoRef.current?.abort(), []);
 
   function empezar() {

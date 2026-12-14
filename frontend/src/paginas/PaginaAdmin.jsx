@@ -40,7 +40,6 @@ export default function PaginaAdmin() {
     }
   }, [filtro]);
 
-  // Tipos y espacios para el formulario (se cargan una vez)
   useEffect(() => {
     peticion('/api/incidencias/tipos').then(setTipos).catch((err) => setError(err.message));
   }, []);

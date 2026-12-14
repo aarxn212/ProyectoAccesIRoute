@@ -1,4 +1,3 @@
-// Servicio de generacion y optimizacion de rutas accesibles con Gemini IA y grafo del centro
 import { GoogleGenAI, Type } from '@google/genai';
 import { pool } from '../db/conexion.js';
 import dotenv from 'dotenv';
@@ -164,7 +163,7 @@ function deducirEspaciosPorTexto(texto, espacios) {
     }
   }
 
-  // Agrupamos candidatos por posicion aproximada en el texto y seleccionamos el mejor puntuado de cada grupo
+  // Agrupar candidatos cercanos en el texto y quedarse con el mejor de cada grupo (1º = origen, 2º = destino)
   const grupos = [];
   for (const c of candidatos) {
     let grupo = grupos.find((g) => Math.abs(g.idx - c.idx) <= 10);
@@ -284,6 +283,7 @@ export async function calcularRutaNormal({ idOrigen, idDestino, soloAccesible = 
   };
 }
 
+// Interpreta la peticion con Gemini; si no hay clave, falla o la ruta no es valida, calcula con BFS
 export async function calcularRutaConIA({ peticionUsuario = '', idOrigenForzado = null, idDestinoForzado = null, soloAccesible = false }) {
   const { espacios, conexiones, incidenciasActivas, bloqueados, mapaEspacios } = await obtenerDatosGrafo();
 
@@ -296,7 +296,6 @@ export async function calcularRutaConIA({ peticionUsuario = '', idOrigenForzado 
   let origenFinal = idOrigenForzado;
   let destinoFinal = idDestinoForzado;
 
-  // Si no se proporciono la clave o si la peticion es directa, intentamos IA si hay credenciales
   if (tieneClaveValida) {
     try {
       const clienteGemini = new GoogleGenAI({ apiKey: claveApi });
@@ -352,7 +351,6 @@ ${soloAccesible ? 'Requisito: Movilidad reducida estricta.' : ''}
 
           const resultadoIA = JSON.parse(respuesta.text);
 
-          // Validar que la ruta devuelta por la IA sea topológicamente consistente con el grafo
           const rutaValida = validarRutaGrafo(
             resultadoIA.ruta,
             conexiones,
@@ -385,14 +383,13 @@ ${soloAccesible ? 'Requisito: Movilidad reducida estricta.' : ''}
     }
   }
 
-  // Respaldo determinista / Procesamiento de lenguaje natural local si no hay IA disponible o si fallo
+  // Respaldo sin IA: deducir los espacios del texto y calcular con BFS
   if (!origenFinal || !destinoFinal) {
     const deducidos = deducirEspaciosPorTexto(peticionUsuario, espacios);
     if (!origenFinal) origenFinal = deducidos.origen;
     if (!destinoFinal) destinoFinal = deducidos.destino;
   }
 
-  // Si aun falta origen o destino por deducir
   if (!origenFinal || !destinoFinal) {
     if (!origenFinal && !destinoFinal) {
       throw new Error('No se pudo identificar el origen ni el destino en tu peticion. Por favor seleccionalos en los desplegables.');

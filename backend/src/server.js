@@ -16,17 +16,14 @@ if (!process.env.JWT_SECRET) {
 const app = express();
 const puerto = process.env.PUERTO || process.env.PORT || 3001;
 
-// Middlewares
 app.use(cors());
 app.use(express.json());
 
-// Endpoints principales
 app.use('/api/espacios', rutasEspacios);
 app.use('/api/incidencias', rutasIncidencias);
 app.use('/api/auth', rutasAuth);
 app.use('/api/rutas', rutasNavegacion);
 
-// Health check para saber si la api responde
 app.get('/api/health', (req, res) => {
   res.json({ estado: 'ok', fecha: new Date() });
 });

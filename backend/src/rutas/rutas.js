@@ -1,4 +1,3 @@
-// Endpoints para el calculo de rutas normales (BFS) y rutas asistidas por IA
 import { Router } from 'express';
 import { calcularRutaConIA, calcularRutaNormal } from '../servicios/iaRutas.js';
 

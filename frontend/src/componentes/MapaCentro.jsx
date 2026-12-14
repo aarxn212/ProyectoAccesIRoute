@@ -1,4 +1,3 @@
-// Componente del mapa interactivo con Leaflet y trazado de rutas
 import { useState, useEffect, useRef } from 'react';
 import { MapContainer, ImageOverlay, Marker, Polyline, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
@@ -6,7 +5,6 @@ import 'leaflet/dist/leaflet.css';
 import imagenPlano from '../assets/plano-instituto.png';
 import { API_URL } from '../config';
 
-// Medidas reales del plano arquitectonico
 const ANCHO_PLANO = 1440;
 const ALTO_PLANO = 675;
 const LIMITES_PLANO = [
@@ -14,7 +12,6 @@ const LIMITES_PLANO = [
   [ALTO_PLANO, ANCHO_PLANO]
 ];
 
-// Emojis segun el tipo de espacio para los marcadores del mapa
 const EMOJIS_TIPO = {
   entrada: '🚪',
   aula: '📚',
@@ -71,7 +68,7 @@ function ClicEnPlano({ activo, onCoordenadas, onClicFondo }) {
   return null;
 }
 
-// Generar icono del marcador para Leaflet
+// Icono de un espacio segun su tipo, incidencia y si forma parte de la ruta
 function obtenerIconoEspacio(espacio, tieneIncidencia, estaEnRuta, esOrigen, esDestino) {
   let emoji = EMOJIS_TIPO[espacio.tipo] || '📚';
   let colorFondo = '#2563eb';
@@ -170,7 +167,6 @@ function obtenerIconoIncidencia(incidencia) {
   });
 }
 
-// Chincheta temporal en el punto tocado
 const iconoChincheta = L.divIcon({
   className: 'chincheta-temporal',
   html: `
@@ -209,7 +205,6 @@ export default function MapaCentro({
   const [cargando, setCargando] = useState(true);
   const [puntoReporte, setPuntoReporte] = useState(null);
 
-  // Cargar espacios e incidencias desde la API
   useEffect(() => {
     async function cargarDatos() {
       try {
@@ -251,7 +246,6 @@ export default function MapaCentro({
     if (!modoReporte) setPuntoReporte(null);
   }, [modoReporte]);
 
-  // Espacios e incidencias de la planta seleccionada
   const espaciosPlanta = espacios.filter(
     (e) => e.planta === planta && e.coord_x !== null && e.coord_y !== null
   );
@@ -260,15 +254,12 @@ export default function MapaCentro({
     (i) => i.planta === planta && i.coord_x !== null && i.coord_y !== null
   );
 
-  // Puntos de la ruta activa que corresponden a la planta visible
   const puntosRuta = (rutaActiva || [])
     .map((id) => espacios.find((e) => e.id === id))
     .filter((e) => e && e.planta === planta && e.coord_x !== null && e.coord_y !== null)
     .map((e) => [e.coord_y, e.coord_x]);
 
-  // Buscar el espacio mas cercano al tocar la pantalla en modo reporte
-  // Abrir la tarjeta fija del espacio (sustituye a los popups de Leaflet, que movian el mapa
-  // y quedaban cortados bajo la cabecera en los marcadores de arriba)
+  // Abre la tarjeta del espacio junto con su incidencia activa (si tiene)
   function seleccionar(espacio) {
     if (!onSeleccionarEspacio) return;
     const incidencia = incidencias.find((i) => i.id_espacio === espacio.id) || null;
@@ -279,6 +270,7 @@ export default function MapaCentro({
     });
   }
 
+  // En modo reporte, espacio mas cercano al punto tocado
   const espacioMasCercano = puntoReporte
     ? espaciosPlanta.reduce((masCercano, actual) => {
         const distActual = Math.hypot(actual.coord_x - puntoReporte.coord_x, actual.coord_y - puntoReporte.coord_y);
@@ -299,14 +291,12 @@ export default function MapaCentro({
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
 
-      {/* Banner de aviso en modo reporte */}
       {modoReporte && (
         <div className="banner-reporte">
           MODO REPORTE: Toca en el mapa donde esta el problema ({tipoIncidenciaAReportar})
         </div>
       )}
 
-      {/* Selector de plantas */}
       <div className="selector-plantas" role="group" aria-label="Seleccionar planta">
         <button
           type="button"
@@ -326,7 +316,6 @@ export default function MapaCentro({
         </button>
       </div>
 
-      {/* Mapa Leaflet */}
       <MapContainer
         crs={L.CRS.Simple}
         center={[ALTO_PLANO / 2, ANCHO_PLANO / 2]}
@@ -344,7 +333,6 @@ export default function MapaCentro({
         <AjustarPlanoPantalla />
         <ImageOverlay url={imagenPlano} bounds={LIMITES_PLANO} />
 
-        {/* Trazado de la linea de ruta activa en la planta actual */}
         {puntosRuta.length > 1 && (
           <Polyline
             positions={puntosRuta}
@@ -367,7 +355,6 @@ export default function MapaCentro({
           <Marker position={[puntoReporte.coord_y, puntoReporte.coord_x]} icon={iconoChincheta} />
         )}
 
-        {/* Marcadores de incidencias activas (al tocarlos se abre la tarjeta de su espacio) */}
         {incidenciasPlanta.map((inc) => (
           <Marker
             key={`inc-${inc.id}`}
@@ -383,7 +370,6 @@ export default function MapaCentro({
           />
         ))}
 
-        {/* Marcadores de los espacios */}
         {espaciosPlanta.map((espacio) => {
           const tieneIncidencia = Boolean(espacio.tiene_incidencia || incidencias.some((i) => i.id_espacio === espacio.id));
           const estaEnRuta = (rutaActiva || []).includes(espacio.id);
@@ -413,7 +399,6 @@ export default function MapaCentro({
         })}
       </MapContainer>
 
-      {/* Barra inferior de confirmacion en modo reporte */}
       {modoReporte && (
         <div className="barra-confirmacion">
           <div>

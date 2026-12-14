@@ -18,7 +18,6 @@ function leerUsuarioGuardado() {
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => sessionStorage.getItem(CLAVE_TOKEN));
   const [usuario, setUsuario] = useState(leerUsuarioGuardado);
-  // Si hay un token guardado, hay que comprobar que sigue siendo valido antes de fiarse
   const [cargando, setCargando] = useState(() => Boolean(sessionStorage.getItem(CLAVE_TOKEN)));
 
   const logout = useCallback(() => {

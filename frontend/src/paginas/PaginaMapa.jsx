@@ -10,7 +10,6 @@ export default function PaginaMapa() {
     const [espacioSeleccionado, setEspacioSeleccionado] = useState(null);
     const [espacios, setEspacios] = useState([]);
 
-    // Estados de rutas (normal e IA)
     const [modalRutaAbierto, setModalRutaAbierto] = useState(false);
     const [resultadoRuta, setResultadoRuta] = useState(null);
 
@@ -20,7 +19,6 @@ export default function PaginaMapa() {
 
     const rutaActiva = useMemo(() => resultadoRuta?.ruta || [], [resultadoRuta]);
 
-    // Estados del flujo de reporte de incidencias
     const [modalReportarAbierto, setModalReportarAbierto] = useState(false);
     const [modoReporte, setModoReporte] = useState(false);
     const [tipoIncidencia, setTipoIncidencia] = useState(null);
@@ -29,7 +27,7 @@ export default function PaginaMapa() {
     const [actualizadorIncidencias, setActualizadorIncidencias] = useState(0);
     const [mensajeNotificacion, setMensajeNotificacion] = useState(null);
 
-    // Reportar desde el popup de un aula
+    // Reportar desde la tarjeta de un espacio
     function reportarDesdeEspacio(espacio) {
         if (espacio.tiene_incidencia) {
             alert("Este espacio ya tiene una incidencia activa registrada. No se pueden marcar más.");
@@ -45,11 +43,9 @@ export default function PaginaMapa() {
         setModalReportarAbierto(false);
 
         if (espacioReporteDirecto) {
-            // Si ya sabemos el espacio, guardamos directo
             guardarIncidencia({ tipo, id_espacio: espacioReporteDirecto.id, descripcion });
             setEspacioReporteDirecto(null);
         } else {
-            // Si se pulso el boton de arriba, pedimos tocar el mapa
             setTipoIncidencia(tipo);
             setDescripcionReporte(descripcion || "");
             setEspacioSeleccionado(null); // la tarjeta taparia la barra de confirmacion
@@ -110,7 +106,6 @@ export default function PaginaMapa() {
 
     return (
         <div style={{ display: "flex", flexDirection: "column", height: "100%", width: "100%" }}>
-            {/* Barra superior */}
             <header className="barra-superior" role="banner">
                 <MarcaApp etiqueta="Panel táctil" />
 
@@ -180,7 +175,6 @@ export default function PaginaMapa() {
                 </div>
             </header>
 
-            {/* Mapa interactivo */}
             <main style={{ flex: 1, position: "relative", overflow: "hidden" }}>
                 <MapaCentro
                     onSeleccionarEspacio={espacio => setEspacioSeleccionado(espacio)}
@@ -193,7 +187,6 @@ export default function PaginaMapa() {
                     rutaActiva={rutaActiva}
                 />
 
-                {/* Panel flotante de informacion de la ruta calculada */}
                 {resultadoRuta && (
                     <aside className="panel-ruta">
                         <div
@@ -237,7 +230,6 @@ export default function PaginaMapa() {
                     </aside>
                 )}
 
-                {/* Tarjeta de informacion del espacio seleccionado */}
                 {espacioSeleccionado && (
                     <aside
                         className={`tarjeta-espacio ${espacioSeleccionado.tiene_incidencia ? "tarjeta-espacio--incidencia" : ""}`}
@@ -302,7 +294,6 @@ export default function PaginaMapa() {
                     </aside>
                 )}
 
-                {/* Notificacion flotante de exito */}
                 {mensajeNotificacion && (
                     <aside role="status" className="notificacion-flotante">
                         {mensajeNotificacion}
@@ -310,7 +301,6 @@ export default function PaginaMapa() {
                 )}
             </main>
 
-            {/* Modales */}
             <ModalRuta
                 abierto={modalRutaAbierto}
                 onCerrar={() => setModalRutaAbierto(false)}

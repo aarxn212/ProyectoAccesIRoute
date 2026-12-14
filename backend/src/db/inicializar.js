@@ -10,19 +10,16 @@ async function inicializarBaseDeDatos() {
   console.log('Iniciando configuracion de la base de datos de AccessiRoute...');
 
   try {
-    // 1. Leer y ejecutar el esquema de tablas
     const rutaEsquema = path.join(__dirname, 'esquema.sql');
     const sqlEsquema = await fs.readFile(rutaEsquema, 'utf-8');
     await pool.query(sqlEsquema);
     console.log('Tablas creadas o verificadas con exito (esquema.sql).');
 
-    // 2. Leer y ejecutar las semillas (datos reales del centro)
     const rutaSemillas = path.join(__dirname, 'semillas.sql');
     const sqlSemillas = await fs.readFile(rutaSemillas, 'utf-8');
     await pool.query(sqlSemillas);
     console.log('Espacios y conexiones reales del instituto insertados con exito (semillas.sql).');
 
-    // 3. Comprobacion y conteo
     const { rows: conteoEspacios } = await pool.query('SELECT COUNT(*) AS total FROM espacios;');
     const { rows: conteoConexiones } = await pool.query('SELECT COUNT(*) AS total FROM conexiones;');
 

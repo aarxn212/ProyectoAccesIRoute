@@ -38,7 +38,6 @@ export default function ModalRuta({ abierto, onCerrar, espacios = [], onRutaCalc
 
   if (!abierto) return null;
 
-  // Ordenar alfabeticamente para facilitar la busqueda en los desplegables
   const espaciosOrdenados = [...espacios].sort((a, b) => a.nombre.localeCompare(b.nombre));
 
   function cambiarModo(nuevoModo) {
@@ -129,7 +128,6 @@ export default function ModalRuta({ abierto, onCerrar, espacios = [], onRutaCalc
           gap: '18px'
         }}
       >
-        {/* Cabecera */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
             <h2 id="titulo-modal-ruta" style={{ fontSize: '1.4rem', margin: 0, color: 'var(--texto-principal)' }}>
@@ -156,7 +154,6 @@ export default function ModalRuta({ abierto, onCerrar, espacios = [], onRutaCalc
           </button>
         </div>
 
-        {/* Selector de modo: Ruta normal vs Ruta con IA */}
         <div
           role="tablist"
           aria-label="Modo de calculo de ruta"
@@ -208,7 +205,6 @@ export default function ModalRuta({ abierto, onCerrar, espacios = [], onRutaCalc
           </button>
         </div>
 
-        {/* Mensaje de error */}
         {error && (
           <div
             role="alert"
@@ -226,7 +222,6 @@ export default function ModalRuta({ abierto, onCerrar, espacios = [], onRutaCalc
         )}
 
         <form onSubmit={manejarEnvio} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {/* Campo de lenguaje natural solo en modo IA */}
           {modo === 'ia' && (
             <div>
               <label htmlFor="peticion-ia" style={{ display: 'block', marginBottom: '6px', fontWeight: 600 }}>
@@ -283,7 +278,6 @@ export default function ModalRuta({ abierto, onCerrar, espacios = [], onRutaCalc
             </div>
           )}
 
-          {/* Desplegables de origen y destino */}
           <div
             style={{
               display: 'grid',
@@ -350,7 +344,6 @@ export default function ModalRuta({ abierto, onCerrar, espacios = [], onRutaCalc
             </div>
           </div>
 
-          {/* Opcion de accesibilidad */}
           <label
             style={{
               display: 'flex',
@@ -380,7 +373,6 @@ export default function ModalRuta({ abierto, onCerrar, espacios = [], onRutaCalc
             </div>
           </label>
 
-          {/* Botones de accion */}
           <div style={{ display: 'flex', gap: '12px', marginTop: '4px' }}>
             <button
               type="button"

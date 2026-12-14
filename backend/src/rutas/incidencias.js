@@ -12,10 +12,6 @@ const ERROR_DUPLICADO = '23505';
 const MENSAJE_DUPLICADO =
   'Este espacio (o su ascensor/escalera en la otra planta) ya tiene una incidencia activa registrada.';
 
-// ---------------------------------------------------------------------------
-// Funciones auxiliares
-// ---------------------------------------------------------------------------
-
 // Devuelve los ids de los espacios afectados por una incidencia en "espacio".
 // Si es ascensor o escalera, afecta a todas las plantas de ese bloque.
 async function obtenerEspaciosAfectados(cliente, espacio) {
@@ -95,10 +91,6 @@ function responderError(res, error, mensajeGenerico) {
   console.error(mensajeGenerico, error);
   return res.status(500).json({ error: mensajeGenerico });
 }
-
-// ---------------------------------------------------------------------------
-// Rutas publicas (quiosco)
-// ---------------------------------------------------------------------------
 
 // Obtener los tipos de incidencia para el selector
 router.get('/tipos', async (req, res) => {
@@ -199,10 +191,6 @@ router.post('/', async (req, res) => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// Rutas de administracion (requieren token de admin)
-// ---------------------------------------------------------------------------
-
 // Editar tipo, descripcion y/o estado de una incidencia (y de su gemela)
 router.put('/:id', verificarToken, soloAdmin, async (req, res) => {
   const { id } = req.params;
@@ -222,7 +210,6 @@ router.put('/:id', verificarToken, soloAdmin, async (req, res) => {
         if (rows.length === 0) throw new ErrorHttp(400, 'El tipo de incidencia no es valido');
       }
 
-      // Al reabrir, comprobar que no haya otra activa en esos espacios
       if (estado === 'activa' && grupo.incidencia.estado !== 'activa') {
         const { rows } = await cliente.query(
           "SELECT id FROM incidencias WHERE id_espacio = ANY($1) AND estado = 'activa' AND NOT (id = ANY($2));",
@@ -270,7 +257,6 @@ router.patch('/:id/resolver', verificarToken, soloAdmin, async (req, res) => {
     const { id_espacio, bloque, tipo_espacio } = incActual[0];
     const espaciosAfectados = await obtenerEspaciosAfectados(pool, { id: id_espacio, bloque, tipo: tipo_espacio });
 
-    // Si es ascensor o escalera se resuelven todas las plantas
     await pool.query(
       "UPDATE incidencias SET estado = 'resuelta' WHERE estado = 'activa' AND (id = $1 OR id_espacio = ANY($2));",
       [id, espaciosAfectados]

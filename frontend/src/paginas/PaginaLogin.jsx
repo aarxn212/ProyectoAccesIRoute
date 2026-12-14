@@ -13,7 +13,6 @@ export default function PaginaLogin() {
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
 
-  // Si ya hay sesion de admin, no tiene sentido mostrar el login
   if (!cargando && esAdmin) return <Navigate to={destino} replace />;
 
   async function enviar(evento) {

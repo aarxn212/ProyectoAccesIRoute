@@ -11,7 +11,6 @@ export default function FormularioIncidencia({ modo, incidencia, tipos, espacios
   const [error, setError] = useState(null);
   const [guardando, setGuardando] = useState(false);
 
-  // Cerrar con la tecla Escape
   useEffect(() => {
     function alPulsarTecla(e) {
       if (e.key === 'Escape') onCerrar();
@@ -20,7 +19,6 @@ export default function FormularioIncidencia({ modo, incidencia, tipos, espacios
     return () => window.removeEventListener('keydown', alPulsarTecla);
   }, [onCerrar]);
 
-  // Agrupar espacios por bloque y planta para el <select>
   const grupos = espacios.reduce((acc, e) => {
     const clave = `Bloque ${e.bloque} · Planta ${e.planta}`;
     (acc[clave] ||= []).push(e);

@@ -5,7 +5,6 @@ dotenv.config();
 
 const { Pool } = pg;
 
-// Creamos un pool de conexiones reutilizables hacia PostgreSQL
 export const pool = new Pool({
   host: process.env.DB_HOST || 'localhost',
   port: Number(process.env.DB_PORT) || 5432,
@@ -14,7 +13,6 @@ export const pool = new Pool({
   password: process.env.DB_PASSWORD || 'accessipass',
 });
 
-// Captura de errores inesperados en conexiones inactivas
 pool.on('error', (err) => {
   console.error('Error inesperado en el pool de conexiones:', err);
 });
